@@ -343,7 +343,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
                 onClick={() => setQuantity((current) => Math.max(1, current - 1))}
                 disabled={quantity <= 1}
                 aria-label="Decrease quantity"
-                className="flex h-full w-11 items-center justify-center rounded-l-lg text-lg font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800"
+                className={`flex h-full w-11 items-center justify-center rounded-l-lg text-lg font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800 ${focusRingClasses}`}
               >
                 &minus;
               </button>
@@ -362,7 +362,7 @@ const ProductDetails = ({ product }: ProductDetailsProps) => {
                 }
                 disabled={quantity >= maxQuantity}
                 aria-label="Increase quantity"
-                className="flex h-full w-11 items-center justify-center rounded-r-lg text-lg font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800"
+                className={`flex h-full w-11 items-center justify-center rounded-r-lg text-lg font-medium text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:text-gray-300 dark:hover:bg-gray-800 ${focusRingClasses}`}
               >
                 +
               </button>

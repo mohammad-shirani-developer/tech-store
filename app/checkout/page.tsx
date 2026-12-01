@@ -7,8 +7,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useCart } from "../context/CartContext";
 import { useLocationSearch } from "../hooks/useLocationSearch";
+import { CART_ICON } from "../components/ui/icons";
 import {
-  focusRingClasses,
   inputClasses,
   inputErrorClasses,
   pageContainerClasses,
@@ -222,7 +222,24 @@ const CheckoutPage = () => {
         <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Checkout</h1>
 
         <div className="mt-12 flex flex-col items-center justify-center text-center">
-          <h2 className="text-2xl font-semibold text-gray-900 dark:text-white">Your cart is empty</h2>
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800">
+            <svg
+              className="h-8 w-8 text-gray-500 dark:text-gray-400"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d={CART_ICON}
+              />
+            </svg>
+          </div>
+
+          <h2 className="mt-4 text-2xl font-semibold text-gray-900 dark:text-white">Your cart is empty</h2>
 
           <p className="mt-3 text-gray-500 dark:text-gray-400">
             Add some products to your cart before checking out.
@@ -387,7 +404,7 @@ const CheckoutPage = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className={`mt-6 w-full rounded-lg bg-blue-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:px-10 ${focusRingClasses}`}
+              className={`${primaryButtonClasses} mt-6 w-full px-6 py-3 sm:w-auto sm:px-10`}
             >
               {isSubmitting
                 ? "Placing order..."

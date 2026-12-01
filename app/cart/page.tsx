@@ -8,6 +8,7 @@ import { formatPrice } from "../lib/format";
 import { FREE_SHIPPING_THRESHOLD, formatShipping, getShippingCost } from "../lib/shipping";
 import { CART_ICON } from "../components/ui/icons";
 import {
+  focusRingClasses,
   pageContainerClasses,
   primaryButtonClasses,
 } from "../components/ui/styles";
@@ -149,7 +150,7 @@ const CartPage = () => {
                   onClick={() => decreaseQuantity(item.id)}
                   disabled={item.quantity <= 1}
                   aria-label={`Decrease quantity of ${item.title}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-lg text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-lg text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 ${focusRingClasses}`}
                 >
                   &minus;
                 </button>
@@ -166,7 +167,7 @@ const CartPage = () => {
                   onClick={() => increaseQuantity(item.id)}
                   disabled={item.quantity >= item.stock}
                   aria-label={`Increase quantity of ${item.title}`}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-lg text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
+                  className={`flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-lg text-gray-700 transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800 ${focusRingClasses}`}
                 >
                   +
                 </button>

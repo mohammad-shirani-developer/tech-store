@@ -2,6 +2,7 @@
 
 import { useCart } from "../context/CartContext";
 import type { Product } from "../lib/api";
+import { primaryButtonClasses } from "./ui/styles";
 
 type AddToCartButtonProps = {
   product: Product;
@@ -21,7 +22,7 @@ const AddToCartButton = ({
       type="button"
       onClick={() => addToCart(product)}
       disabled={isOutOfStock}
-      className={`w-full rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      className={`w-full ${primaryButtonClasses} ${className}`}
     >
       {isOutOfStock ? "Out of Stock" : "Add to Cart"}
     </button>
