@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import CartCount from "./CartCount";
 import ThemeToggle from "./ThemeToggle";
@@ -14,8 +14,92 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ];
 
-const Header = () => {
+/* The search form mirrors the shareable ?q= into the input, so a refresh or
+   shared link to /products?q=... keeps the active query visible in the
+   header. The URL is read directly in an effect instead of useSearchParams:
+   the Header lives in the root layout, which Next prerenders statically, so
+   searchParams render empty for it in both SSR and hydration. Effects
+   (route changes + history navigation) and the initial paint cover every
+   case; in-app submits come from this very form, which already holds the
+   typed query. Typing is never clobbered while the field is focused. */
+const HeaderSearch = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const input = inputRef.current;
+
+      if (!input || document.activeElement === input) {
+        return;
+      }
+
+      const query =
+        new URLSearchParams(window.location.search).get("q") ?? "";
+
+      if (input.value !== query) {
+        input.value = query;
+      }
+    };
+
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, [pathname]);
+
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    const formData = new FormData(event.currentTarget);
+    const nextQuery = String(formData.get("q") ?? "").trim();
+
+    router.push(
+      nextQuery
+        ? `/products?q=${encodeURIComponent(nextQuery)}`
+        : "/products",
+    );
+  };
+
+  return (
+    <form
+      role="search"
+      onSubmit={handleSearch}
+      className="hidden max-w-md flex-1 lg:block"
+    >
+      <div className="relative">
+        <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+          <svg
+            className="h-4 w-4 text-gray-400"
+            fill="none"
+            viewBox="0 0 24 24"
+            strokeWidth={2}
+            stroke="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+            />
+          </svg>
+        </div>
+
+        <input
+          ref={inputRef}
+          type="search"
+          name="q"
+          placeholder="Search for products..."
+          aria-label="Search for products"
+          className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:bg-gray-900"
+        />
+      </div>
+    </form>
+  );
+};
+
+const Header = () => {
   const pathname = usePathname();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -37,15 +121,6 @@ const Header = () => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [isMobileMenuOpen]);
-
-  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const formData = new FormData(event.currentTarget);
-    const query = String(formData.get("q") ?? "").trim();
-
-    router.push(query ? `/products?q=${encodeURIComponent(query)}` : "/products");
-  };
 
   return (
     <header className="sticky top-0 z-40 border-b border-gray-200 bg-white/80 backdrop-blur-md dark:border-gray-800 dark:bg-gray-950/80">
@@ -69,38 +144,7 @@ const Header = () => {
         </Link>
 
         {/* Desktop search (lg+) */}
-        <form
-          role="search"
-          onSubmit={handleSearch}
-          className="hidden max-w-md flex-1 lg:block"
-        >
-          <div className="relative">
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-              <svg
-                className="h-4 w-4 text-gray-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={2}
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-                />
-              </svg>
-            </div>
-
-            <input
-              type="search"
-              name="q"
-              placeholder="Search for products..."
-              aria-label="Search for products"
-              className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:bg-gray-900"
-            />
-          </div>
-        </form>
+        <HeaderSearch />
 
         {/* Desktop nav (lg+) */}
         <nav
