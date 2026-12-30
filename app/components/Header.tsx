@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 
 import CartCount from "./CartCount";
 import ThemeToggle from "./ThemeToggle";
-import { CART_ICON, CLOSE_ICON } from "./ui/icons";
+import WishlistCount from "./WishlistCount";
+import { CART_ICON, CLOSE_ICON, HEART_ICON } from "./ui/icons";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -230,6 +231,31 @@ const Header = () => {
         {/* Right actions */}
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
+
+          <Link
+            href="/wishlist"
+            aria-label="Open wishlist"
+            className="relative flex h-9 w-9 items-center justify-center rounded-lg text-gray-600 transition hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800"
+          >
+            <span className="sr-only">Wishlist</span>
+
+            <svg
+              className="h-5 w-5"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d={HEART_ICON}
+              />
+            </svg>
+
+            <WishlistCount />
+          </Link>
 
           <Link
             href="/cart"

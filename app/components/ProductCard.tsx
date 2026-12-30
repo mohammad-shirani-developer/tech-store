@@ -2,17 +2,15 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
 
+import { useWishlist } from "../context/WishlistContext";
 import { getCategoryDisplayName } from "../lib/categories";
 import type { Product } from "../lib/api";
 import { formatPrice } from "../lib/format";
 import AddToCartButton from "./AddToCartButton";
 import Stars from "./ui/Stars";
+import { HEART_ICON } from "./ui/icons";
 import { focusRingClasses } from "./ui/styles";
-
-const HEART_ICON =
-  "M11.645 20.91l-.007-.003-.022-.012a15.247 15.247 0 01-.383-.218 25.18 25.18 0 01-4.244-3.17C4.688 15.36 2.25 12.174 2.25 8.25 2.25 5.322 4.714 3 7.688 3A5.5 5.5 0 0112 5.052 5.5 5.5 0 0116.313 3c2.973 0 5.437 2.322 5.437 5.25 0 3.925-2.438 7.111-4.739 9.256a25.175 25.175 0 01-4.244 3.17 15.247 15.247 0 01-.383.219l-.022.012-.007.004-.003.001a.752.752 0 01-.704 0l-.003-.001z";
 
 type ProductCardProps = {
   product: Product;
@@ -25,8 +23,11 @@ type ProductCardProps = {
 };
 
 const ProductCard = ({ product, priority = false }: ProductCardProps) => {
-  /* Visual-only wishlist toggle (mockup detail; no persisted data). */
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  /* Real wishlist toggle: the heart reads and writes the shared,
+     localStorage-persisted wishlist (survives refreshes, syncs across
+     tabs, and the /wishlist page lists these products). */
+  const { isWishlisted, toggleWishlist } = useWishlist();
+  const isWishlistedCard = isWishlisted(product.id);
 
   /* Mockup's small meta line: brand when known, else the category. */
   const metaLine = product.brand ?? getCategoryDisplayName(product.category);
@@ -53,10 +54,10 @@ const ProductCard = ({ product, priority = false }: ProductCardProps) => {
 
         <button
           type="button"
-          onClick={() => setIsWishlisted((wishlisted) => !wishlisted)}
-          aria-pressed={isWishlisted}
+          onClick={() => toggleWishlist(product.id)}
+          aria-pressed={isWishlistedCard}
           aria-label={
-            isWishlisted
+            isWishlistedCard
               ? `Remove ${product.title} from wishlist`
               : `Add ${product.title} to wishlist`
           }
@@ -64,10 +65,10 @@ const ProductCard = ({ product, priority = false }: ProductCardProps) => {
         >
           <svg
             className={`h-4 w-4 transition-colors ${
-              isWishlisted ? "text-red-500" : "text-gray-400"
+              isWishlistedCard ? "text-red-500" : "text-gray-400"
             }`}
             viewBox="0 0 24 24"
-            fill={isWishlisted ? "currentColor" : "none"}
+            fill={isWishlistedCard ? "currentColor" : "none"}
             stroke="currentColor"
             strokeWidth={1.8}
             aria-hidden="true"

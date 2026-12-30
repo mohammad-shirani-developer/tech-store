@@ -10,6 +10,7 @@ A responsive e-commerce front-end for tech products — a demo catalog served fr
 - Live header search: keystrokes are debounced into a shareable `/products?q=...` URL (~350 ms, no Enter needed) — Enter still applies the query instantly, refresh / shared links / the browser back button keep the active query visible, and clearing the field restores the browse grid
 - Product detail pages with an image gallery, reviews and stock-aware availability
 - Cart with a quantity stepper clamped to per-item stock, toast feedback, and a parser that degrades corrupted `localStorage` payloads to a safe empty cart instead of crashing
+- Wishlist: the heart on every product card saves to a `localStorage`-persisted list (survives refreshes, syncs across tabs), surfaced on a dedicated `/wishlist` page with a header link and count badge — same corruption-safe storage parser as the cart
 - Checkout form validated with `zod` + `react-hook-form`, followed by an order confirmation page with a generated order id
 - Optional Stripe Checkout: set `STRIPE_SECRET_KEY` and the checkout API route creates real Stripe sessions; without it the app falls back to a local demo order flow
 - Dark / light theme (persisted via `next-themes`)
