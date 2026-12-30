@@ -7,7 +7,7 @@ A responsive e-commerce front-end for tech products — a demo catalog served fr
 ## Features
 
 - Product catalog with category, brand and price-range filters plus four sort orders; counts stay live as filters change
-- Header search mirrored into a shareable `/products?q=...` URL — refresh, shared links and the browser back button all keep the active query visible
+- Live header search: keystrokes are debounced into a shareable `/products?q=...` URL (~350 ms, no Enter needed) — Enter still applies the query instantly, refresh / shared links / the browser back button keep the active query visible, and clearing the field restores the browse grid
 - Product detail pages with an image gallery, reviews and stock-aware availability
 - Cart with a quantity stepper clamped to per-item stock, toast feedback, and a parser that degrades corrupted `localStorage` payloads to a safe empty cart instead of crashing
 - Checkout form validated with `zod` + `react-hook-form`, followed by an order confirmation page with a generated order id
@@ -68,6 +68,11 @@ All optional:
   forwards TanStack Query's abort signal upstream, so superseded or
   unmounted queries actually cancel network work; results are deduplicated
   by product id.
+- Live search commits debounced keystrokes with
+  `router.replace(..., { scroll: false })` while on /products, so re-seeding
+  the grid never yanks the page to the top; typing on any other route
+  pushes once, keeping browser-Back semantics intact. A pending debounce is
+  dropped on route change, so stale keystrokes never navigate after the fact.
 - Cart lines snapshot the stock at add-time so quantities stay clamped even
   when the catalog refreshes; duplicate ids in hand-corrupted storage are
   dropped instead of double-counting totals.

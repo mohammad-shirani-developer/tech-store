@@ -14,18 +14,23 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ];
 
-/* The search form mirrors the shareable ?q= into the input, so a refresh or
-   shared link to /products?q=... keeps the active query visible in the
-   header. The URL is read directly in an effect instead of useSearchParams:
-   the Header lives in the root layout, which Next prerenders statically, so
-   searchParams render empty for it in both SSR and hydration. Effects
-   (route changes + history navigation) and the initial paint cover every
-   case; in-app submits come from this very form, which already holds the
-   typed query. Typing is never clobbered while the field is focused. */
+/* Live search: keystrokes are debounced into the shareable ?q= URL, so
+   results update while typing — no Enter required. Enter still applies the
+   query instantly (it just skips the debounce), and the input mirrors the
+   URL on refresh, shared links and history navigation. The URL is read
+   directly in an effect instead of useSearchParams: the Header lives in
+   the root layout, which Next prerenders statically, so searchParams
+   render empty for it in both SSR and hydration. Effects (route changes
+   + history navigation) and the initial paint cover every case; in-app
+   submits come from this very form, which already holds the typed query.
+   Typing is never clobbered while the field is focused. */
+const SEARCH_DEBOUNCE_MS = 350;
+
 const HeaderSearch = () => {
   const router = useRouter();
   const pathname = usePathname();
   const inputRef = useRef<HTMLInputElement>(null);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const syncFromUrl = () => {
@@ -49,17 +54,64 @@ const HeaderSearch = () => {
     return () => window.removeEventListener("popstate", syncFromUrl);
   }, [pathname]);
 
+  /* A pending live-search debounce is dropped when the route changes or
+     the header unmounts — stale keystrokes never navigate after the fact. */
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) {
+        clearTimeout(debounceRef.current);
+        debounceRef.current = null;
+      }
+    };
+  }, [pathname]);
+
+  /* Applies a query to the URL. On /products it REPLACES in place without
+     scrolling (live keystrokes must not yank the user to the top), and from
+     anywhere else it pushes once — so the browser Back button still
+     returns to the page the search started from. An empty query restores
+     the unfiltered browse grid. */
+  const commitQuery = (raw: string) => {
+    const nextQuery = raw.trim();
+    const onProductsPage = pathname === "/products";
+
+    if (nextQuery) {
+      const target = `/products?q=${encodeURIComponent(nextQuery)}`;
+
+      if (onProductsPage) {
+        router.replace(target, { scroll: false });
+      } else {
+        router.push(target);
+      }
+    } else if (onProductsPage) {
+      router.replace("/products", { scroll: false });
+    }
+  };
+
+  const handleSearchInput = (event: React.FormEvent<HTMLInputElement>) => {
+    const value = event.currentTarget.value;
+
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+    }
+
+    debounceRef.current = setTimeout(() => {
+      debounceRef.current = null;
+      commitQuery(value);
+    }, SEARCH_DEBOUNCE_MS);
+  };
+
   const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    const formData = new FormData(event.currentTarget);
-    const nextQuery = String(formData.get("q") ?? "").trim();
+    /* Enter applies the query right away instead of waiting out the
+       pending debounce. */
+    if (debounceRef.current) {
+      clearTimeout(debounceRef.current);
+      debounceRef.current = null;
+    }
 
-    router.push(
-      nextQuery
-        ? `/products?q=${encodeURIComponent(nextQuery)}`
-        : "/products",
-    );
+    const formData = new FormData(event.currentTarget);
+    commitQuery(String(formData.get("q") ?? ""));
   };
 
   return (
@@ -92,6 +144,7 @@ const HeaderSearch = () => {
           name="q"
           placeholder="Search for products..."
           aria-label="Search for products"
+          onInput={handleSearchInput}
           className="w-full rounded-full border border-gray-200 bg-gray-50 py-2 pl-10 pr-4 text-sm text-gray-900 placeholder:text-gray-500 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-white dark:focus:bg-gray-900"
         />
       </div>
